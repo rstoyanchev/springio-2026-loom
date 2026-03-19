@@ -1,11 +1,11 @@
 package io.spring.loom.webflux;
 
+import reactor.core.publisher.Mono;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClient;
-
-import reactor.core.publisher.Mono;
 
 @RestController
 public class HelloController {
@@ -19,11 +19,13 @@ public class HelloController {
 
 	@GetMapping("/hello")
 	public Mono<String> hello() {
-		Mono<String> helloMono = webClient.get().uri("/hello")
-				.retrieve().bodyToMono(String.class);
-		Mono<String> worldMono = webClient.get().uri("/world")
-				.retrieve().bodyToMono(String.class);
-		return Mono.zip(helloMono, worldMono, (h, w) -> h + " " + w);
+		Mono<String> mono1 = fetch("/hello");
+		Mono<String> mono2 = fetch("/world");
+		return Mono.zip(mono1, mono2, (s1, s2) -> s1 + " " + s2);
+	}
+
+	private Mono<String> fetch(String uri) {
+		return webClient.get().uri(uri).retrieve().bodyToMono(String.class);
 	}
 
 }

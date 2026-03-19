@@ -3,12 +3,12 @@ package io.spring.loom.webflux;
 import java.time.Duration;
 import java.util.concurrent.TimeoutException;
 
+import reactor.core.publisher.Mono;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClient;
-
-import reactor.core.publisher.Mono;
 
 @RestController
 public class TimeoutController {
@@ -24,27 +24,25 @@ public class TimeoutController {
 
 	@GetMapping("/timeout")
 	public Mono<String> timeout() {
-		Mono<String> fastMono = webClient.get().uri("/fast")
-				.retrieve().bodyToMono(String.class)
-				.timeout(TIMEOUT);
-		Mono<String> slowMono = webClient.get().uri("/slow")
-				.retrieve().bodyToMono(String.class)
-				.timeout(TIMEOUT);
-		return Mono.zip(fastMono, slowMono, (f, s) -> f + " " + s)
-				.onErrorResume(TimeoutException.class,
-						e -> Mono.just("Error: " + e.getMessage()));
+		Mono<String> mono1 = fetch("/fast").timeout(TIMEOUT);
+		Mono<String> mono2 = fetch("/slow").timeout(TIMEOUT);
+		return Mono.zip(mono1, mono2, (s1, s2) -> s1 + " " + s2)
+				.onErrorResume(TimeoutException.class, this::handleException);
 	}
 
 	@GetMapping("/global-timeout")
 	public Mono<String> globalTimeout() {
-		Mono<String> fastMono = webClient.get().uri("/fast")
-				.retrieve().bodyToMono(String.class);
-		Mono<String> slowMono = webClient.get().uri("/slow")
-				.retrieve().bodyToMono(String.class);
-		return Mono.zip(fastMono, slowMono, (f, s) -> f + " " + s)
+		return Mono.zip(fetch("/fast"), fetch("/slow"), (s1, s2) -> s1 + " " + s2)
 				.timeout(TIMEOUT)
-				.onErrorResume(TimeoutException.class,
-						e -> Mono.just("Error: " + e.getMessage()));
+				.onErrorResume(TimeoutException.class, this::handleException);
+	}
+
+	private Mono<String> fetch(String uri) {
+		return webClient.get().uri(uri).retrieve().bodyToMono(String.class);
+	}
+
+	private Mono<String> handleException(TimeoutException e) {
+		return Mono.just("Error: " + e.getMessage());
 	}
 
 }
