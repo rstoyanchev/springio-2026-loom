@@ -33,9 +33,6 @@ public class TimeoutController {
 			String slow = slowFuture.get(remainingMillis(deadline), TimeUnit.MILLISECONDS);
 			return fast + " " + slow;
 		}
-		catch (TimeoutException e) {
-			return "Error: " + e.getMessage();
-		}
 		catch (Exception e) {
 			return "Error: " + e.getMessage();
 		}
