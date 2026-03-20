@@ -9,9 +9,9 @@
 	<packaging>pom</packaging>
 
 	<modules>
-		<module>loom-mock-server</module>
-		<module>loom-webmvc</module>
-		<module>loom-webflux</module>
+		<module>mock-server</module>
+		<module>webmvc-app</module>
+		<module>webflux-app</module>
 	</modules>
 
 	<properties>
