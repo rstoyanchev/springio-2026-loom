@@ -13,8 +13,8 @@ public class HelloController {
 	private final WebClient webClient;
 
 	public HelloController(WebClient.Builder webClientBuilder,
-			@Value("${mock.server.url}") String mockServerUrl) {
-		this.webClient = webClientBuilder.baseUrl(mockServerUrl).build();
+			@Value("${target.server.url}") String targetServerUrl) {
+		this.webClient = webClientBuilder.baseUrl(targetServerUrl).build();
 	}
 
 	@GetMapping("/hello")

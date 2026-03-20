@@ -18,8 +18,8 @@ public class TimeoutController {
 	private final WebClient webClient;
 
 	public TimeoutController(WebClient.Builder webClientBuilder,
-			@Value("${mock.server.url}") String mockServerUrl) {
-		this.webClient = webClientBuilder.baseUrl(mockServerUrl).build();
+			@Value("${target.server.url}") String targetServerUrl) {
+		this.webClient = webClientBuilder.baseUrl(targetServerUrl).build();
 	}
 
 	@GetMapping("/timeout")
@@ -27,13 +27,6 @@ public class TimeoutController {
 		Mono<String> mono1 = fetch("/fast").timeout(TIMEOUT);
 		Mono<String> mono2 = fetch("/slow").timeout(TIMEOUT);
 		return Mono.zip(mono1, mono2, (s1, s2) -> s1 + " " + s2)
-				.onErrorResume(TimeoutException.class, this::handleException);
-	}
-
-	@GetMapping("/global-timeout")
-	public Mono<String> globalTimeout() {
-		return Mono.zip(fetch("/fast"), fetch("/slow"), (s1, s2) -> s1 + " " + s2)
-				.timeout(TIMEOUT)
 				.onErrorResume(TimeoutException.class, this::handleException);
 	}
 

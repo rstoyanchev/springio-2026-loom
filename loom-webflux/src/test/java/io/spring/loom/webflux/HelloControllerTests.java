@@ -12,7 +12,7 @@ import org.wiremock.spring.EnableWireMock;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureWebTestClient
-@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "mock.server.url"))
+@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "target.server.url"))
 class HelloControllerTests {
 
 	@Autowired

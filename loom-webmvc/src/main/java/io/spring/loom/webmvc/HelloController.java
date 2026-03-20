@@ -1,9 +1,14 @@
 package io.spring.loom.webmvc;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.StructuredTaskScope;
+import java.util.concurrent.ThreadFactory;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,8 +21,8 @@ public class HelloController {
 	private final RestClient restClient;
 
 	public HelloController(RestClient.Builder restClientBuilder,
-			@Value("${mock.server.url}") String mockServerUrl) {
-		this.restClient = restClientBuilder.baseUrl(mockServerUrl).build();
+			@Value("${target.server.url}") String targetServerUrl) {
+		this.restClient = restClientBuilder.baseUrl(targetServerUrl).build();
 	}
 
 	@GetMapping("/hello")

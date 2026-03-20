@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "mock.server.url"))
+@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "target.server.url"))
 class HelloControllerTests {
 
 	@Autowired

@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "mock.server.url"))
+@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "target.server.url"))
 class TimeoutControllerTests {
 
 	@Autowired
@@ -40,20 +40,6 @@ class TimeoutControllerTests {
 	@Test
 	void timeoutScReturnsError() throws Exception {
 		mockMvc.perform(get("/timeout-sc"))
-				.andExpect(status().isOk())
-				.andExpect(content().string(org.hamcrest.Matchers.startsWith("Error:")));
-	}
-
-	@Test
-	void globalTimeoutReturnsError() throws Exception {
-		mockMvc.perform(get("/global-timeout"))
-				.andExpect(status().isOk())
-				.andExpect(content().string(org.hamcrest.Matchers.startsWith("Error:")));
-	}
-
-	@Test
-	void globalTimeoutScReturnsError() throws Exception {
-		mockMvc.perform(get("/global-timeout-sc"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(org.hamcrest.Matchers.startsWith("Error:")));
 	}

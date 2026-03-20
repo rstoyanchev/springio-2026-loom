@@ -6,7 +6,7 @@ import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 
 @SpringBootTest
-@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "mock.server.url"))
+@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "target.server.url"))
 class ApplicationTests {
 
 	@Test

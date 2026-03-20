@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureWebTestClient
-@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "mock.server.url"))
+@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "target.server.url"))
 class TimeoutControllerTests {
 
 	@Autowired
@@ -31,15 +31,6 @@ class TimeoutControllerTests {
 	@Test
 	void timeoutReturnsError() {
 		webTestClient.get().uri("/timeout")
-				.exchange()
-				.expectStatus().isOk()
-				.expectBody(String.class).value(body ->
-						assertThat(body).startsWith("Error:"));
-	}
-
-	@Test
-	void globalTimeoutReturnsError() {
-		webTestClient.get().uri("/global-timeout")
 				.exchange()
 				.expectStatus().isOk()
 				.expectBody(String.class).value(body ->

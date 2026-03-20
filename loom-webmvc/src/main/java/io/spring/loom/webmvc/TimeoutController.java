@@ -2,7 +2,6 @@ package io.spring.loom.webmvc;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -24,8 +23,8 @@ public class TimeoutController {
 	private final RestClient restClient;
 
 	public TimeoutController(RestClient.Builder restClientBuilder,
-			@Value("${mock.server.url}") String mockServerUrl) {
-		this.restClient = restClientBuilder.baseUrl(mockServerUrl).build();
+			@Value("${target.server.url}") String targetServerUrl) {
+		this.restClient = restClientBuilder.baseUrl(targetServerUrl).build();
 	}
 
 	@GetMapping("/timeout")
@@ -49,8 +48,8 @@ public class TimeoutController {
 	@GetMapping("/timeout-sc")
 	public String timeoutSc() {
 		try (var scope = StructuredTaskScope.open()) {
-			var fastSubtask = scope.fork(() -> fetchWithDeadline("/fast"));
-			var slowSubtask = scope.fork(() -> fetchWithDeadline("/slow"));
+			var fastSubtask = scope.fork(() -> withTimeout(() -> fetch("/fast")));
+			var slowSubtask = scope.fork(() -> withTimeout(() -> fetch("/slow")));
 			scope.join();
 			return fastSubtask.get() + " " + slowSubtask.get();
 		}
@@ -59,54 +58,20 @@ public class TimeoutController {
 		}
 	}
 
-	@GetMapping("/global-timeout")
-	public String globalTimeout() {
-		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			List<Future<String>> futures = executor.invokeAll(
-					List.<Callable<String>>of(() -> fetch("/fast"), () -> fetch("/slow")),
-					TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
-			return futures.get(0).get() + " " + futures.get(1).get();
-		}
-		catch (Exception e) {
-			return "Error: " + e.getMessage();
-		}
-	}
-
-	@GetMapping("/global-timeout-sc")
-	public String globalTimeoutSc() {
-		try (var scope = StructuredTaskScope.open(
-				StructuredTaskScope.Joiner.awaitAllSuccessfulOrThrow(),
-				cf -> cf.withTimeout(TIMEOUT))) {
-			var fastSubtask = scope.fork(() -> fetch("/fast"));
-			var slowSubtask = scope.fork(() -> fetch("/slow"));
-			scope.join();
-			return fastSubtask.get() + " " + slowSubtask.get();
-		}
-		catch (StructuredTaskScope.TimeoutException e) {
-			return "Error: " + e.getMessage();
-		}
-		catch (Exception e) {
-			return "Error: " + e.getMessage();
-		}
-	}
-
 	private String fetch(String path) {
 		return restClient.get().uri(path).retrieve().body(String.class);
 	}
 
-	private String fetchWithDeadline(String path) {
+	private <T> T withTimeout(Callable<T> op) throws Exception {
 		try (var scope = StructuredTaskScope.open(
 				StructuredTaskScope.Joiner.awaitAllSuccessfulOrThrow(),
 				cf -> cf.withTimeout(TIMEOUT))) {
-			var subtask = scope.fork(() -> fetch(path));
+			var subtask = scope.fork(op);
 			scope.join();
 			return subtask.get();
 		}
 		catch (StructuredTaskScope.TimeoutException e) {
-			throw new RuntimeException("Timeout fetching " + path, e);
-		}
-		catch (Exception e) {
-			throw new RuntimeException("Failed fetching " + path, e);
+			throw new TimeoutException("Timeout");
 		}
 	}
 
