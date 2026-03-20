@@ -6,7 +6,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.StructuredTaskScope;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,24 +30,6 @@ public class GlobalTimeoutController {
 					List.<Callable<String>>of(() -> fetch("/fast"), () -> fetch("/slow")),
 					TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
 			return futures.get(0).get() + " " + futures.get(1).get();
-		}
-		catch (Exception e) {
-			return "Error: " + e.getMessage();
-		}
-	}
-
-	@GetMapping("/global-timeout-sc")
-	public String globalTimeoutSc() {
-		try (var scope = StructuredTaskScope.open(
-				StructuredTaskScope.Joiner.awaitAllSuccessfulOrThrow(),
-				cf -> cf.withTimeout(TIMEOUT))) {
-			var fastSubtask = scope.fork(() -> fetch("/fast"));
-			var slowSubtask = scope.fork(() -> fetch("/slow"));
-			scope.join();
-			return fastSubtask.get() + " " + slowSubtask.get();
-		}
-		catch (StructuredTaskScope.TimeoutException e) {
-			return "Error: " + e.getMessage();
 		}
 		catch (Exception e) {
 			return "Error: " + e.getMessage();

@@ -1,14 +1,8 @@
 package io.spring.loom.webmvc;
 
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.Semaphore;
-import java.util.concurrent.StructuredTaskScope;
-import java.util.concurrent.ThreadFactory;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,16 +23,6 @@ public class HelloController {
 			Future<String> helloFuture = executor.submit(() -> fetch("/hello"));
 			Future<String> worldFuture = executor.submit(() -> fetch("/world"));
 			return helloFuture.get() + " " + worldFuture.get();
-		}
-	}
-
-	@GetMapping("/hello-sc")
-	public String helloStructuredConcurrency() throws Exception {
-		try (var scope = StructuredTaskScope.open()) {
-			var helloSubtask = scope.fork(() -> fetch("/hello"));
-			var worldSubtask = scope.fork(() -> fetch("/world"));
-			scope.join();
-			return helloSubtask.get() + " " + worldSubtask.get();
 		}
 	}
 

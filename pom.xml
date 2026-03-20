@@ -11,6 +11,7 @@
 	<modules>
 		<module>mock-server</module>
 		<module>webmvc-app</module>
+		<module>webmvc-structured-app</module>
 		<module>webflux-app</module>
 	</modules>
 
