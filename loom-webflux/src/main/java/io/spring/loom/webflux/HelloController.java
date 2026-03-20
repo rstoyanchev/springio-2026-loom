@@ -2,7 +2,6 @@ package io.spring.loom.webflux;
 
 import reactor.core.publisher.Mono;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -12,9 +11,8 @@ public class HelloController {
 
 	private final WebClient webClient;
 
-	public HelloController(WebClient.Builder webClientBuilder,
-			@Value("${target.server.url}") String targetServerUrl) {
-		this.webClient = webClientBuilder.baseUrl(targetServerUrl).build();
+	public HelloController(WebClient webClient) {
+		this.webClient = webClient;
 	}
 
 	@GetMapping("/hello")

@@ -9,7 +9,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.StructuredTaskScope;
 import java.util.concurrent.TimeUnit;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
@@ -21,9 +20,8 @@ public class GlobalTimeoutController {
 
 	private final RestClient restClient;
 
-	public GlobalTimeoutController(RestClient.Builder restClientBuilder,
-			@Value("${target.server.url}") String targetServerUrl) {
-		this.restClient = restClientBuilder.baseUrl(targetServerUrl).build();
+	public GlobalTimeoutController(RestClient restClient) {
+		this.restClient = restClient;
 	}
 
 	@GetMapping("/global-timeout")

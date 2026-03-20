@@ -6,21 +6,18 @@ import java.util.concurrent.ThreadFactory;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.RestClient;
 
 @RestController
-@RequestMapping("/")
-class ConcurrencyController {
+public class ConcurrencyController {
 
 	private final RestClient restClient;
 
-	public ConcurrencyController(RestClient.Builder restClientBuilder,
-			@Value("${target.server.url}") String targetServerUrl) {
-		this.restClient = restClientBuilder.baseUrl(targetServerUrl).build();
+	public ConcurrencyController(RestClient restClient) {
+		this.restClient = restClient;
 	}
 
 	@GetMapping("/concurrency")

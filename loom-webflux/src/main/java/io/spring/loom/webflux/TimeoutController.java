@@ -5,7 +5,6 @@ import java.util.concurrent.TimeoutException;
 
 import reactor.core.publisher.Mono;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -17,9 +16,8 @@ public class TimeoutController {
 
 	private final WebClient webClient;
 
-	public TimeoutController(WebClient.Builder webClientBuilder,
-			@Value("${target.server.url}") String targetServerUrl) {
-		this.webClient = webClientBuilder.baseUrl(targetServerUrl).build();
+	public TimeoutController(WebClient webClient) {
+		this.webClient = webClient;
 	}
 
 	@GetMapping("/timeout")

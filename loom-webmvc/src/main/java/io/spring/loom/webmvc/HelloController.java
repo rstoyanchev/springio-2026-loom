@@ -10,7 +10,6 @@ import java.util.concurrent.ThreadFactory;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
@@ -20,9 +19,8 @@ public class HelloController {
 
 	private final RestClient restClient;
 
-	public HelloController(RestClient.Builder restClientBuilder,
-			@Value("${target.server.url}") String targetServerUrl) {
-		this.restClient = restClientBuilder.baseUrl(targetServerUrl).build();
+	public HelloController(RestClient restClient) {
+		this.restClient = restClient;
 	}
 
 	@GetMapping("/hello")
