@@ -1,11 +1,17 @@
 package io.spring.loom.mockserver;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class MockController {
+
+	private final AtomicInteger concurrentRequests = new AtomicInteger();
 
 	@GetMapping("/hello")
 	public String hello() {
@@ -29,8 +35,17 @@ public class MockController {
 	}
 
 	@GetMapping("/page/{n}")
-	public String page(@PathVariable("n") int n) {
-		return "Page " + n;
+	public ResponseEntity<String> page(@PathVariable("n") int n) {
+		try {
+			if (concurrentRequests.incrementAndGet() > 2) {
+				return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+				                     .body("Exceeded max concurrent requests limit");
+			}
+			return ResponseEntity.ok("Page " + n);
+		}
+		finally {
+			concurrentRequests.decrementAndGet();
+		}
 	}
 
 }
