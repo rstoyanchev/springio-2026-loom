@@ -9,9 +9,9 @@
 	<packaging>pom</packaging>
 
 	<modules>
-		<module>mock-server</module>
-		<module>webmvc-app</module>
-		<module>webmvc-structured-app</module>
+		<module>backend-server</module>
+		<module>webmvc-app-classic</module>
+		<module>webmvc-app-structured</module>
 		<module>webflux-app</module>
 	</modules>
 

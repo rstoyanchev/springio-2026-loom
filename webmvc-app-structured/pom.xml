@@ -10,7 +10,7 @@
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
-	<artifactId>webmvc-app</artifactId>
+	<artifactId>webmvc-app-structured</artifactId>
 
 	<dependencies>
 		<dependency>

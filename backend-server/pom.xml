@@ -10,7 +10,7 @@
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
-	<artifactId>mock-server</artifactId>
+	<artifactId>backend-server</artifactId>
 
 	<dependencies>
 		<dependency>
