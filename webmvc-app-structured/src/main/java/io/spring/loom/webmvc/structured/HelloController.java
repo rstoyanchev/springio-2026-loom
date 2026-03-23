@@ -15,7 +15,7 @@ public class HelloController {
 		this.restClient = restClient;
 	}
 
-	@GetMapping("/hello-sc")
+	@GetMapping("/hello")
 	public String helloStructuredConcurrency() throws Exception {
 		try (var scope = StructuredTaskScope.open()) {
 			var helloSubtask = scope.fork(() -> fetch("/hello"));

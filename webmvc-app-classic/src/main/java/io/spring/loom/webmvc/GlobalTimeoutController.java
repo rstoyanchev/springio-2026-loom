@@ -32,7 +32,7 @@ public class GlobalTimeoutController {
 			return futures.get(0).get() + " " + futures.get(1).get();
 		}
 		catch (Exception e) {
-			return "Error: " + e.getMessage();
+			return "Error: " + e;
 		}
 	}
 

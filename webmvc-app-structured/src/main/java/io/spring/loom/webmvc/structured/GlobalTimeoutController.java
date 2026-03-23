@@ -18,7 +18,7 @@ public class GlobalTimeoutController {
 		this.restClient = restClient;
 	}
 
-	@GetMapping("/global-timeout-sc")
+	@GetMapping("/global-timeout")
 	public String globalTimeoutSc() {
 		try (var scope = StructuredTaskScope.open(
 				StructuredTaskScope.Joiner.awaitAllSuccessfulOrThrow(),
@@ -29,10 +29,10 @@ public class GlobalTimeoutController {
 			return fastSubtask.get() + " " + slowSubtask.get();
 		}
 		catch (StructuredTaskScope.TimeoutException e) {
-			return "Error: " + e.getMessage();
+			return "Error: " + e;
 		}
 		catch (Exception e) {
-			return "Error: " + e.getMessage();
+			return "Error: " + e;
 		}
 	}
 

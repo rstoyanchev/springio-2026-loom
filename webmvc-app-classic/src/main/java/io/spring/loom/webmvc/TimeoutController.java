@@ -34,7 +34,7 @@ public class TimeoutController {
 			return fast + " " + slow;
 		}
 		catch (Exception e) {
-			return "Error: " + e.getMessage();
+			return "Error: " + e;
 		}
 	}
 

@@ -20,7 +20,7 @@ public class TimeoutController {
 		this.restClient = restClient;
 	}
 
-	@GetMapping("/timeout-sc")
+	@GetMapping("/timeout")
 	public String timeoutSc() {
 		try (var scope = StructuredTaskScope.open()) {
 			var fastSubtask = scope.fork(() -> withTimeout(() -> fetch("/fast")));
