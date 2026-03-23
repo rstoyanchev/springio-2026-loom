@@ -6,7 +6,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,19 +18,19 @@ public class TimeoutController {
 
 	private final RestClient restClient;
 
-	public TimeoutController(RestClient restClient) {
-		this.restClient = restClient;
+	public TimeoutController(RestClient.Builder builder) {
+		this.restClient = builder.build();
 	}
 
 	@GetMapping("/timeout")
-	public String timeout() {
+	public String handle() {
 		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			Future<String> fastFuture = executor.submit(() -> fetch("/fast"));
-			Future<String> slowFuture = executor.submit(() -> fetch("/slow"));
+			Future<String> future1 = executor.submit(() -> fetch("/fast"));
+			Future<String> future2 = executor.submit(() -> fetch("/slow"));
 			Instant deadline = Instant.now().plus(TIMEOUT);
-			String fast = fastFuture.get(remainingMillis(deadline), TimeUnit.MILLISECONDS);
-			String slow = slowFuture.get(remainingMillis(deadline), TimeUnit.MILLISECONDS);
-			return fast + " " + slow;
+			String result1 = future1.get(remainingMillis(deadline), TimeUnit.MILLISECONDS);
+			String result2 = future2.get(remainingMillis(deadline), TimeUnit.MILLISECONDS);
+			return result1 + " " + result2;
 		}
 		catch (Exception e) {
 			return "Error: " + e;

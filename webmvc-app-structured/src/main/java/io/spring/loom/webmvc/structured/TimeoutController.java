@@ -3,12 +3,15 @@ package io.spring.loom.webmvc.structured;
 import java.time.Duration;
 import java.util.concurrent.Callable;
 import java.util.concurrent.StructuredTaskScope;
+import java.util.concurrent.StructuredTaskScope.Joiner;
 import java.util.concurrent.TimeoutException;
 
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
+@SuppressWarnings("preview")
 @RestController
 public class TimeoutController {
 
@@ -16,20 +19,20 @@ public class TimeoutController {
 
 	private final RestClient restClient;
 
-	public TimeoutController(RestClient restClient) {
-		this.restClient = restClient;
+	public TimeoutController(RestClient.Builder builder) {
+		this.restClient = builder.build();
 	}
 
 	@GetMapping("/timeout")
-	public String timeoutSc() {
+	public String handle() {
 		try (var scope = StructuredTaskScope.open()) {
-			var fastSubtask = scope.fork(() -> withTimeout(() -> fetch("/fast")));
-			var slowSubtask = scope.fork(() -> withTimeout(() -> fetch("/slow")));
+			var task1 = scope.fork(() -> withTimeout(() -> fetch("/fast")));
+			var task2 = scope.fork(() -> withTimeout(() -> fetch("/slow")));
 			scope.join();
-			return fastSubtask.get() + " " + slowSubtask.get();
+			return task1.get() + " " + task2.get();
 		}
-		catch (Exception e) {
-			return "Error: " + unwrapMessage(e);
+		catch (Exception ex) {
+			return "Error: " + NestedExceptionUtils.getRootCause(ex);
 		}
 	}
 
@@ -39,23 +42,15 @@ public class TimeoutController {
 
 	private <T> T withTimeout(Callable<T> op) throws Exception {
 		try (var scope = StructuredTaskScope.open(
-				StructuredTaskScope.Joiner.awaitAllSuccessfulOrThrow(),
-				cf -> cf.withTimeout(TIMEOUT))) {
+				Joiner.awaitAllSuccessfulOrThrow(), c -> c.withTimeout(TIMEOUT))) {
+
 			var subtask = scope.fork(op);
 			scope.join();
 			return subtask.get();
 		}
-		catch (StructuredTaskScope.TimeoutException e) {
+		catch (StructuredTaskScope.TimeoutException ex) {
 			throw new TimeoutException("Timeout");
 		}
-	}
-
-	private String unwrapMessage(Exception e) {
-		Throwable cause = e;
-		while (cause.getCause() != null) {
-			cause = cause.getCause();
-		}
-		return cause.getMessage();
 	}
 
 }

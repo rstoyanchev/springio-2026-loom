@@ -16,24 +16,20 @@ public class TimeoutController {
 
 	private final WebClient webClient;
 
-	public TimeoutController(WebClient webClient) {
-		this.webClient = webClient;
+	public TimeoutController(WebClient.Builder builder) {
+		this.webClient = builder.build();
 	}
 
 	@GetMapping("/timeout")
-	public Mono<String> timeout() {
+	public Mono<String> handle() {
 		Mono<String> mono1 = fetch("/fast").timeout(TIMEOUT);
 		Mono<String> mono2 = fetch("/slow").timeout(TIMEOUT);
 		return Mono.zip(mono1, mono2, (s1, s2) -> s1 + " " + s2)
-				.onErrorResume(TimeoutException.class, this::handleException);
+				.onErrorResume(TimeoutException.class, ex -> Mono.just(ex.getMessage()));
 	}
 
 	private Mono<String> fetch(String uri) {
 		return webClient.get().uri(uri).retrieve().bodyToMono(String.class);
-	}
-
-	private Mono<String> handleException(TimeoutException e) {
-		return Mono.just("Error: " + e.getMessage());
 	}
 
 }

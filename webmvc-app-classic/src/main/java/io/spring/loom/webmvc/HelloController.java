@@ -13,16 +13,16 @@ public class HelloController {
 
 	private final RestClient restClient;
 
-	public HelloController(RestClient restClient) {
-		this.restClient = restClient;
+	public HelloController(RestClient.Builder builder) {
+		this.restClient = builder.build();
 	}
 
 	@GetMapping("/hello")
-	public String hello() throws Exception {
+	public String handle() throws Exception {
 		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			Future<String> helloFuture = executor.submit(() -> fetch("/hello"));
-			Future<String> worldFuture = executor.submit(() -> fetch("/world"));
-			return helloFuture.get() + " " + worldFuture.get();
+			Future<String> future1 = executor.submit(() -> fetch("/hello"));
+			Future<String> future2 = executor.submit(() -> fetch("/world"));
+			return future1.get() + " " + future2.get();
 		}
 	}
 

@@ -11,12 +11,12 @@ public class HelloController {
 
 	private final WebClient webClient;
 
-	public HelloController(WebClient webClient) {
-		this.webClient = webClient;
+	public HelloController(WebClient.Builder builder) {
+		this.webClient = builder.build();
 	}
 
 	@GetMapping("/hello")
-	public Mono<String> hello() {
+	public Mono<String> handle() {
 		Mono<String> mono1 = fetch("/hello");
 		Mono<String> mono2 = fetch("/world");
 		return Mono.zip(mono1, mono2, (s1, s2) -> s1 + " " + s2);

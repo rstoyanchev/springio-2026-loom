@@ -12,27 +12,21 @@ import org.springframework.web.reactive.function.client.WebClient;
 @RestController
 public class GlobalTimeoutController {
 
-	private static final Duration TIMEOUT = Duration.ofSeconds(1);
-
 	private final WebClient webClient;
 
-	public GlobalTimeoutController(WebClient webClient) {
-		this.webClient = webClient;
+	public GlobalTimeoutController(WebClient.Builder builder) {
+		this.webClient = builder.build();
 	}
 
 	@GetMapping("/global-timeout")
-	public Mono<String> globalTimeout() {
+	public Mono<String> handle() {
 		return Mono.zip(fetch("/fast"), fetch("/slow"), (s1, s2) -> s1 + " " + s2)
-				.timeout(TIMEOUT)
-				.onErrorResume(TimeoutException.class, this::handleException);
+				.timeout(Duration.ofSeconds(1))
+				.onErrorResume(TimeoutException.class, ex -> Mono.just(ex.getMessage()));
 	}
 
 	private Mono<String> fetch(String uri) {
 		return webClient.get().uri(uri).retrieve().bodyToMono(String.class);
-	}
-
-	private Mono<String> handleException(TimeoutException e) {
-		return Mono.just("Error: " + e.getMessage());
 	}
 
 }

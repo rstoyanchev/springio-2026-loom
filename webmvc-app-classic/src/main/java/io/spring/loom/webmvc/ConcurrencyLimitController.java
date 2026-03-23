@@ -12,21 +12,23 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
 @RestController
-public class ConcurrencyController {
+public class ConcurrencyLimitController {
 
 	private final RestClient restClient;
 
-	public ConcurrencyController(RestClient restClient) {
-		this.restClient = restClient;
+	public ConcurrencyLimitController(RestClient.Builder builder) {
+		this.restClient = builder.build();
 	}
 
 	@GetMapping("/concurrency")
-	public String concurrency() {
+	public String handle() {
+
+		// think fetching GitHub issues concurrently, at most 2 at a time
 		int maxConcurrency = 2;
 
 		try (ExecutorService executor = Executors.newFixedThreadPool(maxConcurrency)) {
 			List<Future<String>> futures = IntStream.range(0, 10)
-					.mapToObj(i -> executor.submit(() -> fetch("/page/" + i)))
+					.mapToObj(n -> executor.submit(() -> fetch(n)))
 					.toList();
 
 			return futures.stream()
@@ -34,16 +36,16 @@ public class ConcurrencyController {
 						try {
 							return f.get();
 						}
-						catch (Exception e) {
-							throw new RuntimeException(e);
+						catch (Exception ex) {
+							throw new RuntimeException(ex);
 						}
 					})
 					.collect(Collectors.joining(" "));
 		}
 	}
 
-	private String fetch(String path) {
-		return restClient.get().uri(path).retrieve().body(String.class);
+	private String fetch(int n) {
+		return restClient.get().uri("/page/{n}", n).retrieve().body(String.class);
 	}
 
 }

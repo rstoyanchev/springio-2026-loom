@@ -19,20 +19,20 @@ public class GlobalTimeoutController {
 
 	private final RestClient restClient;
 
-	public GlobalTimeoutController(RestClient restClient) {
-		this.restClient = restClient;
+	public GlobalTimeoutController(RestClient.Builder builder) {
+		this.restClient = builder.build();
 	}
 
 	@GetMapping("/global-timeout")
-	public String globalTimeout() {
+	public String handle() {
 		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			List<Future<String>> futures = executor.invokeAll(
 					List.<Callable<String>>of(() -> fetch("/fast"), () -> fetch("/slow")),
 					TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
 			return futures.get(0).get() + " " + futures.get(1).get();
 		}
-		catch (Exception e) {
-			return "Error: " + e;
+		catch (Exception ex) {
+			return "Error: " + ex;
 		}
 	}
 
