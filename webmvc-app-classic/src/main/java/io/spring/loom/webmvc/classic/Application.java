@@ -1,4 +1,4 @@
-package io.spring.loom.webmvc;
+package io.spring.loom.webmvc.classic;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;

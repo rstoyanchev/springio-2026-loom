@@ -1,4 +1,4 @@
-package io.spring.loom.webmvc;
+package io.spring.loom.webmvc.classic;
 
 import java.time.Duration;
 import java.time.Instant;

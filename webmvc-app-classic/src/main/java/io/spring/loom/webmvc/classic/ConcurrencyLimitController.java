@@ -1,4 +1,4 @@
-package io.spring.loom.webmvc;
+package io.spring.loom.webmvc.classic;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
