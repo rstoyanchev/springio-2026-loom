@@ -15,8 +15,6 @@ import org.springframework.web.client.RestClient;
 @RestController
 public class GlobalTimeoutController {
 
-	private static final Duration TIMEOUT = Duration.ofSeconds(1);
-
 	private final RestClient restClient;
 
 	public GlobalTimeoutController(RestClient.Builder builder) {
@@ -27,8 +25,8 @@ public class GlobalTimeoutController {
 	public String handle() {
 		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			List<Future<String>> futures = executor.invokeAll(
-					List.<Callable<String>>of(() -> fetch("/fast"), () -> fetch("/slow")),
-					TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+					List.of(() -> fetch("/fast"), () -> fetch("/slow")),
+					1, TimeUnit.SECONDS);
 			return futures.get(0).get() + " " + futures.get(1).get();
 		}
 		catch (Exception ex) {

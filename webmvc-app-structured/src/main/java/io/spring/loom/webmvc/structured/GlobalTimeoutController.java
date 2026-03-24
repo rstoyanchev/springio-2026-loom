@@ -23,7 +23,8 @@ public class GlobalTimeoutController {
 	@GetMapping("/global-timeout")
 	public String handle() {
 		try (var scope = StructuredTaskScope.open(
-				Joiner.awaitAllSuccessfulOrThrow(), c -> c.withTimeout(TIMEOUT))) {
+				Joiner.awaitAllSuccessfulOrThrow(),
+				c -> c.withTimeout(Duration.ofSeconds(1)))) {
 
 			var fastSubtask = scope.fork(() -> fetch("/fast"));
 			var slowSubtask = scope.fork(() -> fetch("/slow"));

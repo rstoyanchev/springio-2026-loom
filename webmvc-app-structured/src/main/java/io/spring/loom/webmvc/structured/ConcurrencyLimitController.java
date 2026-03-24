@@ -31,7 +31,7 @@ public class ConcurrencyLimitController {
 				Joiner.<String>allSuccessfulOrThrow(),
 				c -> c.withThreadFactory(threadFactory(maxConcurrency)))) {
 
-			IntStream.range(0, 10).forEach(n -> scope.fork(() -> fetch(n)));
+			IntStream.range(0, 10).forEach(i -> scope.fork(() -> fetch(i)));
 
 			return scope.join()
 			     .map(StructuredTaskScope.Subtask::get)
