@@ -14,7 +14,7 @@ public class Application {
 	}
 
 	@Bean
-	RestClientCustomizer webClientCustomizer(@Value("${target.server.url}") String targetUrl) {
+	RestClientCustomizer restClientCustomizer(@Value("${target.server.url}") String targetUrl) {
 		return builder -> builder.baseUrl(targetUrl);
 	}
 

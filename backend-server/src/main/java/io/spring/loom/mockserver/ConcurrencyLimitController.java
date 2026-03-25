@@ -16,7 +16,7 @@ public class ConcurrencyLimitController {
 	private final AtomicInteger concurrentRequests = new AtomicInteger();
 
 	@GetMapping("/page/{number}")
-	public ResponseEntity<String> page(@PathVariable int number) {
+	public ResponseEntity<String> handle(@PathVariable int number) {
 		try {
 			return concurrentRequests.incrementAndGet() > 2 ?
 					ResponseEntity.status(TOO_MANY_REQUESTS).body("Exceeded concurrent requests limit") :

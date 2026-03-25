@@ -7,12 +7,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class HelloController {
 
 	@GetMapping("/hello")
-	public String hello() {
+	public String handleHello() {
 		return "Hello";
 	}
 
 	@GetMapping("/world")
-	public String world() {
+	public String handleWorld() {
 		return "World";
 	}
 

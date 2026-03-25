@@ -7,12 +7,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class TimeoutController {
 
 	@GetMapping("/fast")
-	public String fast() {
+	public String handleFast() {
 		return "Fast";
 	}
 
 	@GetMapping("/slow")
-	public String slow() throws InterruptedException {
+	public String handleSlow() throws InterruptedException {
 		Thread.sleep(2000);
 		return "Slow";
 	}
